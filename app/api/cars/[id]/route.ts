@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dbConnect } from "@/app/lib/dbConnect";
 import { Car } from "@/app/models/Car";
 import { requireAdmin, getAdminSession } from "@/app/lib/auth";
@@ -6,6 +7,8 @@ import { Brand } from "@/app/models/Brand";
 import slugify from "slugify";
 import { z } from "zod";
 import { isValidObjectId } from "mongoose";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(
   request: NextRequest,
@@ -39,7 +42,9 @@ export async function GET(
       Car.updateOne({ _id: car._id }, { $inc: { views: 1 } }).catch(() => {});
     }
 
-    return NextResponse.json({ car: { ...car, _id: car._id.toString() } });
+    return NextResponse.json({ car: { ...car, _id: car._id.toString() } }, {
+      headers: { "Cache-Control": "no-store, max-age=0" },
+    });
   } catch (error) {
     console.error("GET /api/cars/[id] error:", error);
     return NextResponse.json({ error: "Failed to fetch car" }, { status: 500 });
@@ -159,6 +164,10 @@ export async function PUT(
       );
     }
 
+    revalidatePath("/");
+    revalidatePath("/cars");
+    revalidatePath(`/cars/${car.slug || car._id.toString()}`);
+
     return NextResponse.json({ car: { ...car, _id: car._id.toString() } });
   } catch (error) {
     console.error("PUT /api/cars/[id] error:", error);
@@ -189,6 +198,10 @@ export async function DELETE(
         { $inc: { carCount: -1 } }
       );
     }
+
+    revalidatePath("/");
+    revalidatePath("/cars");
+    revalidatePath(`/cars/${car.slug || car._id.toString()}`);
 
     return NextResponse.json({ success: true, message: "Car deleted" });
   } catch (error) {

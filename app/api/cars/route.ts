@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { dbConnect } from "@/app/lib/dbConnect";
 import { Car } from "@/app/models/Car";
 import { Brand } from "@/app/models/Brand";
@@ -6,6 +7,8 @@ import { requireAdmin, getAdminSession } from "@/app/lib/auth";
 import { z } from "zod";
 import slugify from "slugify";
 import { isValidObjectId } from "mongoose";
+
+export const dynamic = "force-dynamic";
 
 const QuerySchema = z.object({
   search: z.string().optional(),
@@ -176,14 +179,21 @@ export async function GET(request: NextRequest) {
 
     const totalPages = Math.ceil(total / query.limit);
 
-    return NextResponse.json({
-      cars: cars.map((car) => ({ ...car, _id: car._id.toString() })),
-      total,
-      page: query.page,
-      totalPages,
-      hasNextPage: query.page < totalPages,
-      hasPrevPage: query.page > 1,
-    });
+    return NextResponse.json(
+      {
+        cars: cars.map((car) => ({ ...car, _id: car._id.toString() })),
+        total,
+        page: query.page,
+        totalPages,
+        hasNextPage: query.page < totalPages,
+        hasPrevPage: query.page > 1,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+        },
+      }
+    );
   } catch (error) {
     console.error("GET /api/cars error:", error);
     return NextResponse.json(
@@ -309,6 +319,12 @@ export async function POST(request: NextRequest) {
         },
         { upsert: true }
       );
+    }
+
+    if (!isDraft) {
+      revalidatePath("/");
+      revalidatePath("/cars");
+      revalidatePath("/sitemap.xml");
     }
 
     return NextResponse.json(

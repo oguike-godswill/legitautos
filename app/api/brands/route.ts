@@ -4,6 +4,8 @@ import { Brand } from "@/app/models/Brand";
 import { Car } from "@/app/models/Car";
 import slugify from "slugify";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     await dbConnect();

@@ -34,7 +34,7 @@ export async function fetchCars(filters?: CarFilters): Promise<PaginatedCars> {
   if (filters?.limit) params.set("limit", filters.limit.toString());
 
   const res = await fetch(`${API_BASE}/api/cars?${params.toString()}`, {
-    next: { revalidate: 60 },
+    cache: "no-store",
   });
 
   if (!res.ok) throw new Error("Failed to fetch cars");
@@ -43,7 +43,7 @@ export async function fetchCars(filters?: CarFilters): Promise<PaginatedCars> {
 
 export async function fetchCar(id: string): Promise<{ car: Car }> {
   const res = await fetch(`${API_BASE}/api/cars/${id}`, {
-    next: { revalidate: 60 },
+    cache: "no-store",
   });
 
   if (!res.ok) throw new Error("Failed to fetch car");
@@ -52,7 +52,7 @@ export async function fetchCar(id: string): Promise<{ car: Car }> {
 
 export async function fetchFeaturedCars(): Promise<PaginatedCars> {
   const res = await fetch(`${API_BASE}/api/cars?featured=true&limit=6`, {
-    next: { revalidate: 300 },
+    cache: "no-store",
   });
 
   if (!res.ok) throw new Error("Failed to fetch featured cars");
@@ -61,7 +61,7 @@ export async function fetchFeaturedCars(): Promise<PaginatedCars> {
 
 export async function fetchBrands(): Promise<{ brands: Brand[] }> {
   const res = await fetch(`${API_BASE}/api/brands`, {
-    next: { revalidate: 3600 },
+    cache: "no-store",
   });
 
   if (!res.ok) throw new Error("Failed to fetch brands");

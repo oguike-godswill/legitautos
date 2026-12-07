@@ -7,6 +7,8 @@ import CarDetailClient from "./CarDetailClient";
 import { dealership } from "@/app/config/dealership";
 import { formatConditionLabel } from "@/app/utils/format";
 
+export const dynamic = "force-dynamic";
+
 async function getCar(id: string) {
   try {
     await dbConnect();

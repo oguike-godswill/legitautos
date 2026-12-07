@@ -4,6 +4,8 @@ import CarsPageContent from "./CarsPageContent";
 import { dealership } from "@/app/config/dealership";
 import { formatConditionLabel, formatCompactPrice } from "@/app/utils/format";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   searchParams,
 }: {

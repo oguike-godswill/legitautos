@@ -7,6 +7,8 @@ import { Car as CarModel } from "@/app/models/Car";
 import { Brand as BrandModel } from "@/app/models/Brand";
 import { Car, Brand } from "@/app/types";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: `${dealership.name} — Buy Verified Used & New Cars in Lagos, Nigeria`,
   description:

@@ -8,6 +8,8 @@ import { isValidObjectId } from "mongoose";
 import { v2 as cloudinary } from "cloudinary";
 import { getInspectionPoster } from "@/app/config/media";
 
+export const dynamic = "force-dynamic";
+
 /** Looks up an inspection by ObjectId or by id, returning null when absent. */
 async function findInspection(id: string) {
   if (!isValidObjectId(id)) return null;

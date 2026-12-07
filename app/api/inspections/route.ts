@@ -7,6 +7,8 @@ import { z } from "zod";
 import { isValidObjectId } from "mongoose";
 import { getInspectionPoster } from "@/app/config/media";
 
+export const dynamic = "force-dynamic";
+
 const QuerySchema = z.object({
   type: z.enum(["video", "image"]).optional(),
   /** Filter to the media attached to one car. */
