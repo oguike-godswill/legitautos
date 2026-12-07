@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --font-jetbrains: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --background: #F6F4EF;
   --foreground: #0C0C0E;
   --primary: #D9381E;

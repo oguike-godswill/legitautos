@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/app/lib/providers";
 import { Header } from "@/app/components/layout/Header";
@@ -12,13 +11,6 @@ import { CommandSearch } from "@/app/components/layout/CommandSearch";
 import { SmoothScrollProvider } from "@/app/components/layout/SmoothScrollProvider";
 import { ScrollProgressBar } from "@/app/components/layout/ScrollProgressBar";
 import { dealership } from "@/app/config/dealership";
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-  display: "swap",
-  weight: ["500", "600", "700"],
-});
 
 const TITLE = `${dealership.name} — Buy Verified Used & New Cars in Lagos, Nigeria`;
 const DESCRIPTION =
@@ -91,7 +83,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={jetbrains.variable}>
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -100,7 +92,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=TikTok+Sans:opsz,wght@12..36,300..900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=TikTok+Sans:opsz,wght@12..36,300..900&display=swap"
           rel="stylesheet"
         />
       </head>
