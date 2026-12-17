@@ -135,7 +135,7 @@ export function InspectionRow({ inspections, className = "" }: InspectionRowProp
         <div className="mt-8">
           <p className="text-xs text-white/50">
             Sourcing a car from elsewhere?{" "}
-            <Link href="/request" className="font-semibold text-[#D9381E] hover:underline">
+            <Link href="/contact" className="font-semibold text-[#FFC501] hover:underline">
               Tell us what you want
             </Link>{" "}
             and we will inspect it on arrival in Lagos.

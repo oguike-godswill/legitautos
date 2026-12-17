@@ -67,7 +67,7 @@ function MasonryCard({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-40px" }}
         transition={{ duration: 0.4, delay: Math.min(index % 8, 6) * 0.05 }}
-        className={`group relative ${aspectClass} w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-[#0C0C0E] text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D9381E]/60 hover:shadow-[0_24px_50px_-16px_rgba(217,56,30,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9381E]`}
+        className={`group relative ${aspectClass} w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-[#0C0C0E] text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0C513F]/60 hover:shadow-[0_24px_50px_-16px_rgba(217,56,30,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C513F]`}
       >
         {/* Media Frame */}
         {poster && !imgError ? (
@@ -102,12 +102,12 @@ function MasonryCard({
           <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0C0C0E]/75 px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-white/90 backdrop-blur-md">
             {item.type === "video" ? (
               <>
-                <Film className="h-3 w-3 text-[#D9381E]" />
+                <Film className="h-3 w-3 text-[#0C513F]" />
                 Walkaround
               </>
             ) : (
               <>
-                <ImageIcon className="h-3 w-3 text-[#C89D54]" />
+                <ImageIcon className="h-3 w-3 text-[#FFC501]" />
                 Photo
               </>
             )}
@@ -123,7 +123,7 @@ function MasonryCard({
         {/* Video Center Play Disc */}
         {item.type === "video" && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[#D9381E] shadow-xl backdrop-blur-md transition-all duration-300 group-hover:scale-115 group-hover:bg-[#D9381E] group-hover:text-white">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[#0C513F] shadow-xl backdrop-blur-md transition-all duration-300 group-hover:scale-115 group-hover:bg-[#0C513F] group-hover:text-white">
               <Play className="ml-0.5 h-4 w-4 fill-current" />
             </span>
           </span>
@@ -132,7 +132,7 @@ function MasonryCard({
         {/* Bottom Metadata Plinth */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
           {item.carTitle && (
-            <div className="mb-1 flex items-center gap-1.5 text-[0.68rem] text-[#C89D54]">
+            <div className="mb-1 flex items-center gap-1.5 text-[0.68rem] text-[#FFC501]">
               <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate font-semibold tracking-wide">{item.carTitle}</span>
             </div>
@@ -150,7 +150,7 @@ function MasonryCard({
 
           <div className="mt-2.5 flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-white/70 group-hover:text-white transition-colors">
             <span>Watch Inspection</span>
-            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1 text-[#D9381E]" />
+            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1 text-[#0C513F]" />
           </div>
         </div>
       </motion.button>
@@ -217,12 +217,12 @@ export function InspectionGrid({ inspections }: InspectionGridProps) {
                     : "border-black/10 bg-white text-zinc-600 hover:border-black/20 hover:text-black"
                 }`}
               >
-                <tab.icon className={`h-3.5 w-3.5 ${isActive ? "text-[#D9381E]" : "text-zinc-500"}`} />
+                <tab.icon className={`h-3.5 w-3.5 ${isActive ? "text-[#0C513F]" : "text-zinc-500"}`} />
                 <span>{tab.label}</span>
                 <span
                   className={`ml-1 rounded-full px-1.5 py-0.2 font-mono text-[0.62rem] font-bold ${
                     isActive
-                      ? "bg-[#D9381E] text-white"
+                      ? "bg-[#0C513F] text-white"
                       : "bg-zinc-100 text-zinc-600"
                   }`}
                 >
@@ -241,7 +241,7 @@ export function InspectionGrid({ inspections }: InspectionGridProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by car, e.g. Camry, Benz..."
-            className="w-full rounded-xl border border-black/10 bg-white py-2 pl-9 pr-8 text-xs font-medium text-black placeholder:text-zinc-400 focus:border-[#D9381E] focus:outline-none focus:ring-1 focus:ring-[#D9381E]"
+            className="w-full rounded-xl border border-black/10 bg-white py-2 pl-9 pr-8 text-xs font-medium text-black placeholder:text-zinc-400 focus:border-[#0C513F] focus:outline-none focus:ring-1 focus:ring-[#0C513F]"
           />
           {search && (
             <button
@@ -279,7 +279,7 @@ export function InspectionGrid({ inspections }: InspectionGridProps) {
               setFilter("all");
               setSearch("");
             }}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#D9381E] hover:underline"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#0C513F] hover:underline"
           >
             Reset Filters
           </button>
@@ -342,7 +342,7 @@ export function InspectionGrid({ inspections }: InspectionGridProps) {
               <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#141416] p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   {active.carTitle && (
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-[#C89D54]">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-[#FFC501]">
                       <BadgeCheck className="h-4 w-4 shrink-0" />
                       <span>{active.carTitle}</span>
                     </p>
@@ -372,7 +372,7 @@ export function InspectionGrid({ inspections }: InspectionGridProps) {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#D9381E] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#b82e17]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#0C513F] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#094032]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>Inquire on WhatsApp</span>

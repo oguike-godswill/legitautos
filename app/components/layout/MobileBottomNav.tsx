@@ -3,21 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import {
-  Home,
-  CarFront,
-  Heart,
-  Scale,
-  PlusCircle,
-} from "lucide-react";
+import { Home, CarFront, Heart, Phone } from "lucide-react";
 import { useFavorites } from "@/app/stores/favoriteStore";
-import { useCompare } from "@/app/stores/compareStore";
 import { useUIStore } from "@/app/stores/uiStore";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { favorites } = useFavorites();
-  const { compareList } = useCompare();
   const { setSavedDrawerOpen, savedDrawerOpen } = useUIStore();
 
   const mounted = useSyncExternalStore(
@@ -35,21 +27,28 @@ export function MobileBottomNav() {
   }
 
   const favCount = mounted ? favorites.length : 0;
-  const cmpCount = mounted ? compareList.length : 0;
 
   return (
     <nav
       aria-label="Mobile quick navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-dark-900/10 bg-white/95 backdrop-blur-lg md:hidden pb-safe"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-black/10 bg-[#FFFDF8]/95 backdrop-blur-xl md:hidden pb-safe shadow-[0_-8px_24px_rgba(12,81,63,0.08)]"
     >
-      <div className="grid grid-cols-5 items-center h-16 px-1">
+      <div className="grid grid-cols-4 items-center h-16 px-2">
         <Link
           href="/"
           className={`flex flex-col items-center justify-center gap-1 py-1.5 text-[0.68rem] font-semibold transition-colors ${
-            pathname === "/" ? "text-teal" : "text-dark-500 hover:text-dark-900"
+            pathname === "/"
+              ? "text-[#0C513F]"
+              : "text-[#52504D] hover:text-[#141414]"
           }`}
         >
-          <Home className="h-5 w-5" />
+          <span
+            className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+              pathname === "/" ? "bg-[#E8F5EE]" : ""
+            }`}
+          >
+            <Home className="h-4.5 w-4.5" />
+          </span>
           <span>Home</span>
         </Link>
 
@@ -57,63 +56,60 @@ export function MobileBottomNav() {
           href="/cars"
           className={`flex flex-col items-center justify-center gap-1 py-1.5 text-[0.68rem] font-semibold transition-colors ${
             pathname === "/cars"
-              ? "text-teal"
-              : "text-dark-500 hover:text-dark-900"
+              ? "text-[#0C513F]"
+              : "text-[#52504D] hover:text-[#141414]"
           }`}
         >
-          <CarFront className="h-5 w-5" />
-          <span>Inventory</span>
+          <span
+            className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+              pathname === "/cars" ? "bg-[#E8F5EE]" : ""
+            }`}
+          >
+            <CarFront className="h-4.5 w-4.5" />
+          </span>
+          <span>Showroom</span>
         </Link>
 
         <button
           type="button"
           onClick={() => setSavedDrawerOpen(!savedDrawerOpen)}
-          className={`relative flex flex-col items-center justify-center gap-1 py-1.5 text-[0.68rem] font-semibold transition-colors ${
+          className={`relative flex flex-col items-center justify-center gap-1 py-1.5 text-[0.68rem] font-semibold transition-colors cursor-pointer ${
             savedDrawerOpen
-              ? "text-teal"
-              : "text-dark-500 hover:text-dark-900"
+              ? "text-[#0C513F]"
+              : "text-[#52504D] hover:text-[#141414]"
           }`}
         >
-          <div className="relative">
-            <Heart className="h-5 w-5" />
+          <span
+            className={`relative flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+              savedDrawerOpen ? "bg-[#E8F5EE]" : ""
+            }`}
+          >
+            <Heart className={`h-4.5 w-4.5 ${favCount > 0 ? "fill-[#0C513F] text-[#0C513F]" : ""}`} />
             {favCount > 0 && (
-              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[0.6rem] font-bold text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FFC501] border border-[#141414]/20 px-1 text-[0.58rem] font-bold text-[#141414]">
                 {favCount}
               </span>
             )}
-          </div>
+          </span>
           <span>Saved</span>
         </button>
 
         <Link
-          href="/compare"
-          className={`relative flex flex-col items-center justify-center gap-1 py-1.5 text-[0.68rem] font-semibold transition-colors ${
-            pathname === "/compare"
-              ? "text-teal"
-              : "text-dark-500 hover:text-dark-900"
-          }`}
-        >
-          <div className="relative">
-            <Scale className="h-5 w-5" />
-            {cmpCount > 0 && (
-              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-[0.6rem] font-bold text-white">
-                {cmpCount}
-              </span>
-            )}
-          </div>
-          <span>Compare</span>
-        </Link>
-
-        <Link
-          href="/sell"
+          href="/contact"
           className={`flex flex-col items-center justify-center gap-1 py-1.5 text-[0.68rem] font-semibold transition-colors ${
-            pathname === "/sell" || pathname === "/request"
-              ? "text-teal"
-              : "text-dark-500 hover:text-dark-900"
+            pathname === "/contact"
+              ? "text-[#0C513F]"
+              : "text-[#52504D] hover:text-[#141414]"
           }`}
         >
-          <PlusCircle className="h-5 w-5" />
-          <span>Sell / Trade</span>
+          <span
+            className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+              pathname === "/contact" ? "bg-[#E8F5EE]" : ""
+            }`}
+          >
+            <Phone className="h-4.5 w-4.5" />
+          </span>
+          <span>Contact</span>
         </Link>
       </div>
     </nav>

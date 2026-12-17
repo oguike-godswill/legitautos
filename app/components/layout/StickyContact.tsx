@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircle, Phone, CalendarCheck } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { formatPrice } from "@/app/utils/format";
 import { dealership, dealershipWhatsApp, dealershipCall } from "@/app/config/dealership";
 
@@ -13,7 +13,6 @@ interface StickyContactProps {
 export function StickyContact({
   carTitle,
   price,
-  onBookViewing,
 }: StickyContactProps) {
   const message = carTitle
     ? `Hello, I'm interested in the ${carTitle}${
@@ -26,26 +25,16 @@ export function StickyContact({
       <div className="flex items-center gap-2 px-3 py-2.5">
         {price ? (
           <div className="min-w-0 pr-2">
-            <span className="block text-[0.62rem] font-bold uppercase tracking-wider text-dark-400">
+            <span className="block text-[0.6rem] font-semibold uppercase tracking-wider text-dark-400">
               Asking Price
             </span>
-            <span className="block truncate text-sm font-extrabold text-dark-900">
+            <span className="font-display block truncate text-sm font-bold text-[#0C513F]">
               {formatPrice(price)}
             </span>
           </div>
         ) : null}
 
         <div className="ml-auto flex flex-1 items-center justify-end gap-2">
-          {onBookViewing && (
-            <button
-              type="button"
-              onClick={onBookViewing}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-dark-200 bg-dark-50 px-3 py-2.5 text-xs font-bold text-dark-800 hover:bg-dark-100 transition-colors"
-            >
-              <CalendarCheck className="h-4 w-4 text-teal" />
-              Inspect
-            </button>
-          )}
           <a
             href={dealershipCall()}
             aria-label="Call Dealership"
@@ -57,9 +46,9 @@ export function StickyContact({
             href={dealershipWhatsApp(message)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#128C7E] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#0e7a6e] transition-colors"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0C513F] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#094032] transition-colors"
           >
-            <MessageCircle className="h-4 w-4" />
+            <MessageCircle className="h-4 w-4 text-[#FFC501]" />
             WhatsApp
           </a>
         </div>

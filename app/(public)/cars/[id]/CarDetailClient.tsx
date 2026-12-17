@@ -14,7 +14,6 @@ import {
 } from "@/app/utils/format";
 import { Badge } from "@/app/components/ui/Badge";
 import { useFavorites } from "@/app/stores/favoriteStore";
-import { useCompare } from "@/app/stores/compareStore";
 import {
   Calendar,
   Gauge,
@@ -31,7 +30,6 @@ import {
   ArrowRight,
   Shield,
   Car,
-  Scale,
   CheckCircle2,
   CalendarCheck,
   Video,
@@ -97,7 +95,6 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
   const inspections = inspectionsData?.inspections || [];
 
   const { toggleFavorite, favorites } = useFavorites();
-  const { addToCompare, removeFromCompare, compareList } = useCompare();
 
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -106,7 +103,6 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
   );
 
   const isLiked = mounted && favorites.includes(car._id);
-  const isInCompare = mounted && compareList.includes(car._id);
   const similarCars = similarData?.cars || [];
 
   // Modals & Interactive Calculators
@@ -141,27 +137,6 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
     }
   };
 
-  const handleToggleCompare = () => {
-    if (isInCompare) {
-      removeFromCompare(car._id);
-      toast.success("Removed from comparison");
-    } else {
-      if (compareList.length >= 3) {
-        toast.error("You can compare up to 3 cars at a time");
-        return;
-      }
-      addToCompare(car._id, {
-        _id: car._id,
-        slug: car.slug,
-        title: car.title,
-        price: car.price,
-        year: car.year,
-        image: car.images?.[0],
-      });
-      toast.success("Added to comparison dock");
-    }
-  };
-
   const whatsappMessage = isSold
     ? `Hello, I saw the ${car.title} (${car.year}) on the ${dealership.name} website, but it shows as sold. Do you have similar cars available? ${carUrl}`
     : `Hello, I'm interested in the ${car.title} (${car.year}) listed for ${formatPrice(car.price)} on the ${dealership.name} website. Is it still available for inspection? ${carUrl}`;
@@ -191,7 +166,9 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
 
   const specs = [
     { icon: Calendar, label: "Model Year", value: car.year.toString() },
-    { icon: Gauge, label: "Mileage", value: formatMileage(car.mileage) },
+    ...(car.mileage > 0
+      ? [{ icon: Gauge, label: "Mileage", value: formatMileage(car.mileage) }]
+      : []),
     { icon: Settings, label: "Transmission", value: car.transmission },
     { icon: Fuel, label: "Fuel Type", value: car.fuelType },
     { icon: Palette, label: "Exterior Color", value: car.color },
@@ -210,27 +187,27 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F6F4EF] pb-28 md:pb-16">
+    <div className="min-h-screen bg-[#FFFDF8] pb-28 md:pb-16">
       {/* Breadcrumb Bar */}
       <div className="pt-6 pb-4 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-2 text-xs font-semibold text-dark-500 min-w-0"
         >
-          <Link href="/" className="hover:text-[#D9381E] transition-colors shrink-0">
+          <Link href="/" className="hover:text-[#0C513F] transition-colors shrink-0">
             Home
           </Link>
           <span className="shrink-0 text-dark-300">/</span>
           <Link
             href="/cars"
-            className="hover:text-[#D9381E] transition-colors shrink-0"
+            className="hover:text-[#0C513F] transition-colors shrink-0"
           >
             Inventory
           </Link>
           <span className="shrink-0 text-dark-300">/</span>
           <Link
             href={`/cars?brand=${encodeURIComponent(car.brand)}`}
-            className="hover:text-[#D9381E] transition-colors shrink-0"
+            className="hover:text-[#0C513F] transition-colors shrink-0"
           >
             {car.brand}
           </Link>
@@ -265,10 +242,10 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
               </p>
             </div>
             <Link
-              href="/request"
+              href="/cars"
               className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-dark-900 shadow-2xs hover:bg-dark-50"
             >
-              Source Similar
+              Browse Similar
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -307,7 +284,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                       <Badge variant="success">Available on Lot</Badge>
                     )}
                     {car.customsPaid !== false && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#D9381E]/10 px-2.5 py-0.5 text-xs font-bold text-[#D9381E]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#0C513F]/10 px-2.5 py-0.5 text-xs font-bold text-[#0C513F]">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Customs Duty Paid
                       </span>
@@ -318,7 +295,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                     </span>
                   </div>
 
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-dark-900 tracking-tight">
+                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-dark-900 tracking-tight">
                     {car.title}
                   </h1>
                 </div>
@@ -345,22 +322,6 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
 
                   <button
                     type="button"
-                    onClick={handleToggleCompare}
-                    aria-label="Compare vehicle"
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
-                      isInCompare
-                        ? "bg-[#D9381E]/10 border-[#D9381E]/30 text-[#D9381E]"
-                        : "border-dark-200 text-dark-700 hover:text-[#D9381E] hover:border-[#D9381E]/30"
-                    }`}
-                  >
-                    <Scale className="w-4 h-4" />
-                    <span className="hidden sm:inline">
-                      {isInCompare ? "Comparing" : "Compare"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
                     onClick={handleShare}
                     aria-label="Share vehicle"
                     className="p-2.5 rounded-xl border border-dark-200 text-dark-700 hover:text-dark-900 hover:bg-dark-50 transition-all"
@@ -373,7 +334,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
               {/* Price Display */}
               <div className="mt-5 pt-5 border-t border-dark-100 flex flex-wrap items-baseline justify-between gap-4">
                 <div className="flex flex-wrap items-baseline gap-3">
-                  <span className="text-3xl sm:text-4xl font-extrabold text-dark-900 tracking-tight">
+                  <span className="text-3xl sm:text-4xl font-bold text-[#0C513F] tracking-tight">
                     {formatPrice(car.price)}
                   </span>
                   {car.originalPrice && car.originalPrice > car.price && (
@@ -409,7 +370,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                   >
                     <div className="mt-5 rounded-2xl bg-dark-50/80 border border-dark-100 p-4 sm:p-5">
                       <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-dark-900">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-dark-900">
                           Illustrative Payment Estimator
                         </h3>
                         <span className="text-[0.7rem] font-semibold text-dark-500">
@@ -421,7 +382,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                         <div>
                           <div className="flex justify-between text-xs font-bold text-dark-700 mb-1.5">
                             <span>Initial Deposit ({depositPct}%)</span>
-                            <span className="text-[#D9381E]">
+                            <span className="text-[#0C513F]">
                               {formatPrice(depositAmount)}
                             </span>
                           </div>
@@ -435,7 +396,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                               setDepositPct(Number(e.target.value))
                             }
                             aria-label="Deposit percentage"
-                            className="w-full accent-[#D9381E] cursor-pointer"
+                            className="w-full accent-[#0C513F] cursor-pointer"
                           />
                         </div>
 
@@ -451,7 +412,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                                 onClick={() => setMonths(m)}
                                 className={`rounded-lg py-1.5 text-xs font-bold transition-colors ${
                                   months === m
-                                    ? "bg-[#D9381E] text-white"
+                                    ? "bg-[#0C513F] text-white"
                                     : "bg-white border border-dark-200 text-dark-700"
                                 }`}
                               >
@@ -467,7 +428,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                           <span className="text-xs text-dark-500">
                             Estimated Monthly Repayment:{" "}
                           </span>
-                          <strong className="text-base font-extrabold text-dark-900">
+                          <strong className="text-base font-bold text-dark-900">
                             {formatPrice(monthlyEstimate)}/mo
                           </strong>
                         </div>
@@ -481,7 +442,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs font-bold text-[#D9381E] hover:underline"
+                          className="text-xs font-bold text-[#0C513F] hover:underline"
                         >
                           Discuss Payment Plan on WhatsApp &rarr;
                         </a>
@@ -502,7 +463,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
               transition={{ delay: 0.05 }}
               className="rounded-2xl bg-white border border-dark-900/[0.08] p-5 sm:p-7 shadow-xs"
             >
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-dark-500 mb-4">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-dark-500 mb-4">
                 Technical Specifications
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -512,7 +473,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                     className="flex items-start gap-3 p-3.5 rounded-xl bg-dark-50/70 border border-dark-100/60"
                   >
                     <div className="w-9 h-9 rounded-xl bg-white border border-dark-100 flex items-center justify-center shrink-0">
-                      <spec.icon className="w-4 h-4 text-[#D9381E]" />
+                      <spec.icon className="w-4 h-4 text-[#0C513F]" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[0.68rem] font-bold uppercase tracking-wider text-dark-400">
@@ -527,71 +488,14 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
               </div>
             </motion.div>
 
-            {/* 5-Pillar Dealership Verification Scorecard */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="rounded-2xl bg-[#0C0C0E] text-white p-5 sm:p-7 shadow-xs border border-white/10"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#C89D54]">
-                    Showroom Quality Assurance
-                  </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-white mt-1">
-                    5-Pillar Pre-Listing Verification
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBookingType("in-person");
-                    setBookingModalOpen(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-[#D9381E] transition-colors cursor-pointer"
-                >
-                  <CalendarCheck className="h-4 w-4 text-[#C89D54]" />
-                  Bring Your Mechanic to Inspect
-                </button>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                {INSPECTION_PILLARS.map((pillar) => (
-                  <div
-                    key={pillar.title}
-                    className="flex items-start gap-3.5 rounded-xl border border-white/10 bg-white/[0.04] p-3.5"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D9381E]/20 text-[#D9381E]">
-                      <pillar.icon className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-xs font-bold text-white">
-                          {pillar.title}
-                        </h3>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#D9381E]/20 px-2 py-0.5 text-[0.65rem] font-bold text-[#D9381E]">
-                          <Check className="h-3 w-3" />
-                          {pillar.status}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-white/70">
-                        {pillar.detail}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
             {/* Description */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
+              transition={{ delay: 0.1 }}
               className="rounded-2xl bg-white border border-dark-900/[0.08] p-5 sm:p-7 shadow-xs"
             >
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-dark-500 mb-3">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-dark-500 mb-3">
                 Vehicle Overview & Seller Notes
               </h2>
               <p className="text-sm sm:text-base text-dark-700 leading-relaxed whitespace-pre-line">
@@ -604,10 +508,10 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
+                transition={{ delay: 0.15 }}
                 className="rounded-2xl bg-white border border-dark-900/[0.08] p-5 sm:p-7 shadow-xs"
               >
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-dark-500 mb-4">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-dark-500 mb-4">
                   Equipped Features & Options ({car.features.length})
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -616,7 +520,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                       key={feature}
                       className="flex items-center gap-2.5 rounded-xl bg-dark-50/60 px-3 py-2"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#D9381E] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#0C513F] shrink-0" />
                       <span className="text-xs sm:text-sm font-semibold text-dark-800">
                         {feature}
                       </span>
@@ -625,27 +529,84 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                 </div>
               </motion.div>
             )}
+
+            {/* 5-Pillar Dealership Verification Scorecard */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="rounded-3xl bg-[#0C513F] text-white p-5 sm:p-7 shadow-sm border border-white/10"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <span className="inline-flex items-center rounded-full bg-[#FFC501] px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#141414]">
+                    Showroom Quality Assurance
+                  </span>
+                  <h2 className="text-lg sm:text-xl font-bold text-white mt-2">
+                    5-Pillar Pre-Listing Verification
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookingType("in-person");
+                    setBookingModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-[#FFC501] hover:text-[#141414] transition-colors cursor-pointer"
+                >
+                  <CalendarCheck className="h-4 w-4 text-[#FFC501]" />
+                  Bring Your Mechanic to Inspect
+                </button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {INSPECTION_PILLARS.map((pillar) => (
+                  <div
+                    key={pillar.title}
+                    className="flex items-start gap-3.5 rounded-2xl border border-white/15 bg-white/[0.06] p-4"
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFC501]/20 text-[#FFC501]">
+                      <pillar.icon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-xs font-bold text-white">
+                          {pillar.title}
+                        </h3>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FFC501] px-2 py-0.5 text-[0.62rem] font-bold text-[#141414]">
+                          <Check className="h-3 w-3" />
+                          {pillar.status}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-white/75">
+                        {pillar.detail}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
           </div>
 
           {/* Right 4 Columns: Sticky Dealership Action Console */}
           <div className="block min-w-0 lg:col-span-4">
-            <div className="sticky top-24 space-y-4">
+            <div className="sticky top-28 space-y-4">
               <motion.div
                 initial={{ opacity: 0, x: 16 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.15 }}
-                className="rounded-2xl bg-white border border-dark-900/[0.08] p-6 shadow-sm"
+                className="rounded-3xl bg-white border-2 border-[#141414] p-5 sm:p-6 shadow-[4px_4px_0px_#FFC501] sm:shadow-[6px_6px_0px_#FFC501]"
               >
                 <div className="flex items-center gap-3 pb-4 border-b border-dark-100">
-                  <div className="w-11 h-11 bg-[#D9381E]/10 rounded-xl flex items-center justify-center shrink-0">
-                    <Car className="w-5 h-5 text-[#D9381E]" />
+                  <div className="w-11 h-11 bg-[#0C513F]/10 rounded-xl flex items-center justify-center shrink-0">
+                    <Car className="w-5 h-5 text-[#0C513F]" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <p className="text-sm font-extrabold text-dark-900">
+                      <p className="text-sm font-bold text-dark-900">
                         {dealership.name} Showroom
                       </p>
-                      <CheckCircle2 className="h-4 w-4 text-[#D9381E]" />
+                      <CheckCircle2 className="h-4 w-4 text-[#0C513F]" />
                     </div>
                     <p className="text-xs text-dark-500 font-medium">
                       {dealership.address.display} &middot;{" "}
@@ -659,18 +620,20 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                     <>
                       <Link
                         href={`/cars?brand=${encodeURIComponent(car.brand)}`}
-                        className="flex items-center justify-center gap-2 w-full py-3.5 bg-[#0C0C0E] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#D9381E] transition-colors"
+                        className="flex items-center justify-center gap-2 w-full py-3.5 bg-[#0C0C0E] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#0C513F] transition-colors"
                       >
                         <Car className="w-4 h-4" />
                         Browse Available {car.brand}s
                       </Link>
-                      <Link
-                        href="/request"
+                      <a
+                        href={dealershipWhatsApp(`Hello ${dealership.name}, I'm looking for a similar ${car.brand} ${car.model}.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="flex items-center justify-center gap-2 w-full py-3.5 bg-white border border-dark-200 text-dark-900 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-dark-50 transition-colors"
                       >
-                        <MessageCircle className="w-4 h-4 text-[#D9381E]" />
+                        <MessageCircle className="w-4 h-4 text-[#0C513F]" />
                         Request a Similar {car.model}
-                      </Link>
+                      </a>
                     </>
                   ) : (
                     <>
@@ -678,9 +641,9 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                         href={dealershipWhatsApp(whatsappMessage)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 w-full py-3.5 bg-[#128C7E] text-white text-sm font-bold rounded-xl hover:bg-[#0e7a6e] transition-colors shadow-xs"
+                        className="flex items-center justify-center gap-2 w-full py-3.5 bg-[#0C513F] text-white text-sm font-semibold rounded-xl hover:bg-[#094032] transition-colors shadow-xs"
                       >
-                        <MessageCircle className="w-4 h-4" />
+                        <MessageCircle className="w-4 h-4 text-[#FFC501]" />
                         Enquire on WhatsApp
                       </a>
 
@@ -690,9 +653,9 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                           setBookingType("in-person");
                           setBookingModalOpen(true);
                         }}
-                        className="flex items-center justify-center gap-2 w-full py-3.5 bg-[#0C0C0E] text-white text-sm font-bold rounded-xl hover:bg-[#D9381E] transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 w-full py-3.5 bg-[#FFC501] text-[#141414] text-sm font-bold rounded-xl hover:bg-[#eab500] border border-[#141414]/15 transition-colors cursor-pointer"
                       >
-                        <CalendarCheck className="w-4 h-4 text-[#C89D54]" />
+                        <CalendarCheck className="w-4 h-4" />
                         Schedule Inspection / Viewing
                       </button>
 
@@ -701,7 +664,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                           href={dealershipCall()}
                           className="flex items-center justify-center gap-1.5 py-2.5 border border-dark-200 text-dark-800 text-xs font-bold rounded-xl hover:bg-dark-50 transition-colors"
                         >
-                          <Phone className="w-3.5 h-3.5 text-[#D9381E]" />
+                          <Phone className="w-3.5 h-3.5 text-[#0C513F]" />
                           Call Sales
                         </a>
                         <button
@@ -712,7 +675,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                           }}
                           className="flex items-center justify-center gap-1.5 py-2.5 border border-dark-200 text-dark-800 text-xs font-bold rounded-xl hover:bg-dark-50 transition-colors cursor-pointer"
                         >
-                          <Video className="w-3.5 h-3.5 text-[#D9381E]" />
+                          <Video className="w-3.5 h-3.5 text-[#0C513F]" />
                           Video Call
                         </button>
                       </div>
@@ -721,26 +684,28 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                 </div>
 
                 {/* Trade-In Callout */}
-                <div className="mt-5 rounded-xl bg-[#EFECE6] p-4 border border-dark-100">
+                <div className="mt-5 rounded-xl bg-[#E8F5EE] p-4 border border-dark-100">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#D9381E]/15 text-[#D9381E]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0C513F]/15 text-[#0C513F]">
                       <Repeat className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-extrabold text-dark-900">
+                      <h4 className="text-xs font-bold text-dark-900">
                         Have a Car to Swap / Trade In?
                       </h4>
                       <p className="mt-0.5 text-xs text-dark-600 leading-relaxed">
                         Use your current vehicle&apos;s value toward this{" "}
                         {car.year} {car.brand} {car.model}.
                       </p>
-                      <Link
-                        href={`/sell?tradeFor=${encodeURIComponent(car.title)}`}
-                        className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#D9381E] hover:underline"
+                      <a
+                        href={dealershipWhatsApp(`Hello ${dealership.name}, I'd like to trade in / swap my current car toward the ${car.year} ${car.title}.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#0C513F] hover:underline"
                       >
-                        Start Trade-In Valuation
+                        Start Trade-In Valuation on WhatsApp
                         <ArrowRight className="h-3 w-3" />
-                      </Link>
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -748,7 +713,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                 {/* Safety Guarantee */}
                 <div className="mt-5 pt-4 border-t border-dark-100">
                   <div className="flex items-start gap-2.5">
-                    <Shield className="w-4 h-4 text-[#D9381E] mt-0.5 shrink-0" />
+                    <Shield className="w-4 h-4 text-[#0C513F] mt-0.5 shrink-0" />
                     <p className="text-xs text-dark-500 leading-relaxed">
                       <strong className="text-dark-800">
                         Buyer Protection:
@@ -763,7 +728,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                 <div className="mt-3 text-center">
                   <a
                     href={dealershipEmail(`Enquiry: ${car.title}`)}
-                    className="text-xs font-semibold text-dark-400 hover:text-[#D9381E] transition-colors"
+                    className="text-xs font-semibold text-dark-400 hover:text-[#0C513F] transition-colors"
                   >
                     {dealership.email}
                   </a>
@@ -779,16 +744,16 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
         <section className="px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto pt-8 pb-12 border-t border-dark-900/[0.06]">
           <div className="flex items-end justify-between mb-6">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#D9381E] block mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0C513F] block mb-1">
                 Similar Vehicles
               </span>
-              <h2 className="text-2xl font-extrabold text-dark-900 uppercase tracking-tight">
+              <h2 className="text-2xl font-bold text-dark-900 uppercase tracking-tight">
                 More {car.brand} Inventory
               </h2>
             </div>
             <Link
               href={`/cars?brand=${encodeURIComponent(car.brand)}`}
-              className="flex items-center gap-1.5 text-xs font-bold text-dark-600 hover:text-[#D9381E] transition-colors"
+              className="flex items-center gap-1.5 text-xs font-bold text-dark-600 hover:text-[#0C513F] transition-colors"
             >
               View All {car.brand}
               <ArrowRight className="w-3.5 h-3.5" />
@@ -827,10 +792,10 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
             >
               <div className="flex items-center justify-between pb-4 border-b border-dark-100">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#D9381E]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#0C513F]">
                     No-Obligation Viewing
                   </span>
-                  <h3 className="text-lg font-extrabold text-dark-900">
+                  <h3 className="text-lg font-bold text-dark-900">
                     Schedule Inspection
                   </h3>
                 </div>
@@ -855,7 +820,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                         : "text-dark-600"
                     }`}
                   >
-                    <CalendarCheck className="h-3.5 w-3.5 text-[#D9381E]" />
+                    <CalendarCheck className="h-3.5 w-3.5 text-[#0C513F]" />
                     Visit Showroom
                   </button>
                   <button
@@ -867,7 +832,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                         : "text-dark-600"
                     }`}
                   >
-                    <Video className="h-3.5 w-3.5 text-[#D9381E]" />
+                    <Video className="h-3.5 w-3.5 text-[#0C513F]" />
                     Live Video Call
                   </button>
                 </div>
@@ -886,7 +851,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                     value={bookingName}
                     onChange={(e) => setBookingName(e.target.value)}
                     placeholder="e.g. Tunde Bakare"
-                    className="w-full rounded-xl border border-dark-200 px-3.5 py-2.5 text-sm text-dark-900 focus:border-[#D9381E] focus:outline-none"
+                    className="w-full rounded-xl border border-dark-200 px-3.5 py-2.5 text-sm text-dark-900 focus:border-[#0C513F] focus:outline-none"
                   />
                 </div>
 
@@ -904,7 +869,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
                     placeholder="e.g. Tomorrow at 2:00 PM or Saturday morning"
-                    className="w-full rounded-xl border border-dark-200 px-3.5 py-2.5 text-sm text-dark-900 focus:border-[#D9381E] focus:outline-none"
+                    className="w-full rounded-xl border border-dark-200 px-3.5 py-2.5 text-sm text-dark-900 focus:border-[#0C513F] focus:outline-none"
                   />
                 </div>
 
@@ -916,7 +881,7 @@ export default function CarDetailClient({ car }: CarDetailClientProps) {
 
                 <button
                   type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D9381E] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#B82B14] transition-colors"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0C513F] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#094032] transition-colors"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Confirm Slot via WhatsApp

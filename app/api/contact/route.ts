@@ -2,7 +2,90 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/app/lib/dbConnect";
 import { ContactMessage } from "@/app/models/ContactMessage";
 import { rateLimit } from "@/app/lib/rateLimit";
+import { requireAdmin } from "@/app/lib/auth";
 import { z } from "zod";
+import { isValidObjectId } from "mongoose";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
+  try {
+    await dbConnect();
+    const messages = await ContactMessage.find({})
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+
+    return NextResponse.json({
+      messages: messages.map((m) => ({
+        ...m,
+        _id: m._id.toString(),
+      })),
+    });
+  } catch (error) {
+    console.error("GET /api/contact error:", error);
+    return NextResponse.json({ error: "Failed to fetch messages" }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
+  try {
+    await dbConnect();
+    const body = await request.json().catch(() => null);
+    const id = body?.id;
+    const status = body?.status;
+
+    if (!id || !isValidObjectId(id) || !["new", "read", "replied"].includes(status)) {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+
+    const updated = await ContactMessage.findByIdAndUpdate(
+      id,
+      { status },
+      { returnDocument: "after" }
+    ).lean();
+
+    if (!updated) {
+      return NextResponse.json({ error: "Message not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ message: { ...updated, _id: updated._id.toString() } });
+  } catch (error) {
+    console.error("PATCH /api/contact error:", error);
+    return NextResponse.json({ error: "Failed to update message" }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
+  try {
+    await dbConnect();
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id || !isValidObjectId(id)) {
+      return NextResponse.json({ error: "Invalid message id" }, { status: 400 });
+    }
+
+    const deleted = await ContactMessage.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      return NextResponse.json({ error: "Message not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("DELETE /api/contact error:", error);
+    return NextResponse.json({ error: "Failed to delete message" }, { status: 500 });
+  }
+}
 
 const ContactSchema = z.object({
   name: z.string().min(2).max(100),

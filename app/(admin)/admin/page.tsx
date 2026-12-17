@@ -13,13 +13,14 @@ import { Plus } from "lucide-react";
 
 async function getStats() {
   await dbConnect();
-  const [totalCars, totalViews, availableCars, soldCars] = await Promise.all([
+  const [totalCars, totalViews, availableCars, soldCars, draftCars] = await Promise.all([
     Car.countDocuments(),
     Car.aggregate([{ $group: { _id: null, total: { $sum: "$views" } } }]).then((r) => r[0]?.total || 0),
     Car.countDocuments({ status: "available" }),
     Car.countDocuments({ status: "sold" }),
+    Car.countDocuments({ status: "draft" }),
   ]);
-  return { totalCars, totalViews, availableCars, soldCars };
+  return { totalCars, totalViews, availableCars, soldCars, draftCars };
 }
 
 async function getRecentCars() {

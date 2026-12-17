@@ -250,21 +250,11 @@ export function SavedDrawer() {
                   href={dealershipWhatsApp(shareShortlistText)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#128C7E] py-3 text-xs font-bold text-white transition-colors hover:bg-[#0e7a6e]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0C513F] py-3 text-xs font-bold text-white transition-colors hover:bg-[#094032]"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <MessageCircle className="h-4 w-4 text-[#FFC501]" />
                   Enquire About Shortlist on WhatsApp
                 </a>
-                {compareList.length > 0 && (
-                  <Link
-                    href="/compare"
-                    onClick={() => setSavedDrawerOpen(false)}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-dark-200 bg-white py-2.5 text-xs font-bold text-dark-800 transition-colors hover:bg-dark-50"
-                  >
-                    <Scale className="h-4 w-4 text-teal" />
-                    Compare Selected ({compareList.length}/3)
-                  </Link>
-                )}
               </div>
             )}
           </motion.div>

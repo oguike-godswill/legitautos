@@ -4,7 +4,6 @@ import { Providers } from "@/app/lib/providers";
 import { Header } from "@/app/components/layout/Header";
 import { Footer } from "@/app/components/layout/Footer";
 import { BackToTop } from "@/app/components/layout/BackToTop";
-import { CompareBar } from "@/app/components/layout/CompareBar";
 import { MobileBottomNav } from "@/app/components/layout/MobileBottomNav";
 import { SavedDrawer } from "@/app/components/layout/SavedDrawer";
 import { CommandSearch } from "@/app/components/layout/CommandSearch";
@@ -92,7 +91,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=TikTok+Sans:opsz,wght@12..36,300..900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -111,7 +110,6 @@ export default function RootLayout({
             <Footer />
             <CommandSearch />
             <SavedDrawer />
-            <CompareBar />
             <MobileBottomNav />
             <BackToTop />
           </Providers>

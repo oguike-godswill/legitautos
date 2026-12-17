@@ -15,6 +15,7 @@ import {
   ClipboardList,
   Eye,
   Film,
+  Mail,
 } from "lucide-react";
 
 const navItems = [
@@ -22,8 +23,22 @@ const navItems = [
   { href: "/admin/cars", label: "All Cars", icon: Car },
   { href: "/admin/cars/new", label: "Add Car", icon: Plus },
   { href: "/admin/inspections", label: "Inspections", icon: Film },
+  { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/requests", label: "Car Requests", icon: ClipboardList },
 ];
+
+function isNavItemActive(pathname: string, href: string) {
+  if (href === "/admin") {
+    return pathname === "/admin";
+  }
+  if (href === "/admin/cars") {
+    return (
+      pathname === "/admin/cars" ||
+      (pathname.startsWith("/admin/cars/") && pathname !== "/admin/cars/new")
+    );
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -91,7 +106,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
             <nav className="space-y-1">
               {navItems.map((item) => {
-                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const isActive = isNavItemActive(pathname, item.href);
                 return (
                   <Link
                     key={item.href}

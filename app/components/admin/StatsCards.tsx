@@ -1,13 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Car, Eye, TrendingUp, DollarSign } from "lucide-react";
+import { Car, Eye, TrendingUp, DollarSign, FileEdit } from "lucide-react";
 
 interface StatsData {
   totalCars: number;
   totalViews: number;
   availableCars: number;
   soldCars: number;
+  draftCars?: number;
 }
 
 interface StatsCardsProps {
@@ -43,10 +44,16 @@ export function StatsCards({ stats }: StatsCardsProps) {
       icon: DollarSign,
       color: "bg-warning-soft text-warning",
     },
+    {
+      title: "Drafts",
+      value: stats.draftCars ?? 0,
+      icon: FileEdit,
+      color: "bg-amber-50 text-amber-700",
+    },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
       {cards.map((card, index) => (
         <motion.div
           key={card.title}

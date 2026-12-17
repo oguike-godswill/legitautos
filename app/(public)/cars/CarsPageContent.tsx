@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import Link from "next/link";
 import { useFilterStore } from "@/app/stores/filterStore";
 import { CarFilters } from "@/app/types";
 import { useCars } from "@/app/hooks/useCars";
@@ -16,7 +15,7 @@ import { CarGrid } from "@/app/components/cars/CarGrid";
 import { Pagination } from "@/app/components/cars/Pagination";
 import { CarCardSkeleton } from "@/app/components/ui/Skeleton";
 import { ErrorMessage } from "@/app/components/ui/ErrorMessage";
-import { ArrowLeft, X, RotateCcw } from "lucide-react";
+import { X, RotateCcw } from "lucide-react";
 import { formatCompactPrice, formatConditionLabel } from "@/app/utils/format";
 
 export default function CarsPageContent() {
@@ -198,38 +197,22 @@ export default function CarsPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F4EF]">
-      {/* Page Header Banner */}
-      <div className="border-b border-[#0C0C0E]/10 bg-[#EFECE6] pt-8 pb-7 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1400px] mx-auto">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-dark-500 hover:text-[#D9381E] transition-colors mb-4"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Home Showroom
-          </Link>
+    <div className="min-h-screen bg-[#FFFDF8]">
+      {/* Compact Emerald Filter & Search Header aligned with page width */}
+      <div className="px-4 sm:px-6 lg:px-8 pt-6 max-w-[1440px] mx-auto">
+        <div className="rounded-3xl bg-[#0C513F] text-white p-5 sm:p-6 border border-black/10 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Showroom Inventory
+            </h1>
 
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div>
-              <span className="t-mono text-[0.65rem] text-[#D9381E] font-bold tracking-widest uppercase block mb-1">
-                Lagos Automotive Showroom
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0C0C0E] tracking-tight">
-                Verified Vehicle Inventory
-              </h1>
-              <p className="mt-2 text-xs sm:text-sm text-dark-600 max-w-xl leading-relaxed">
-                Every vehicle below is physically verified on our Lagos lot. 150-point OBD-II inspected, customs duty cleared, and available for immediate inspection.
-              </p>
-            </div>
-
-            <div className="w-full lg:w-96">
+            <div className="w-full sm:w-96 rounded-2xl bg-white p-1 border-2 border-[#141414] shadow-md">
               <SearchBar />
             </div>
           </div>
 
           {/* Quick Filter Presets */}
-          <div className="mt-5 flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-1 pt-1">
+          <div className="mt-4 flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5">
             {[
               {
                 label: "All Stock",
@@ -278,53 +261,55 @@ export default function CarsPageContent() {
                 key={p.label}
                 type="button"
                 onClick={p.onClick}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer border ${
                   p.isActive
-                    ? "bg-[#0C0C0E] text-white shadow-xs"
-                    : "bg-white text-dark-700 border border-dark-200 hover:border-[#D9381E] hover:text-[#D9381E]"
+                    ? "bg-[#FFC501] text-[#141414] border-[#FFC501] shadow-sm"
+                    : "bg-white/10 text-white border-white/15 hover:bg-white/20"
                 }`}
               >
                 {p.label}
               </button>
             ))}
           </div>
-
-          {/* Active Filter Pills Bar */}
-          {activeChips.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 pt-3.5 border-t border-dark-900/[0.08]">
-              <span className="text-xs font-bold text-dark-500 mr-1">
-                Active:
-              </span>
-              {activeChips.map((chip) => (
-                <button
-                  key={chip.key}
-                  type="button"
-                  onClick={chip.onRemove}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#D9381E]/30 px-3 py-1 text-xs font-bold text-[#D9381E] shadow-2xs hover:bg-danger-soft hover:border-danger/30 hover:text-danger transition-colors capitalize"
-                >
-                  <span>{chip.label}</span>
-                  <X className="w-3 h-3" />
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-dark-500 hover:text-[#D9381E] transition-colors"
-              >
-                <RotateCcw className="w-3 h-3" />
-                Clear all
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
+      {/* Active Filter Pills Bar */}
+      {activeChips.length > 0 && (
+        <div className="px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto pt-4">
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/8 bg-[#F3F1EA]/70 px-4 py-2.5">
+            <span className="text-xs font-semibold text-[#52504D] mr-1">
+              Active filters:
+            </span>
+            {activeChips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={chip.onRemove}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#0C513F]/25 px-3 py-1 text-xs font-semibold text-[#0C513F] shadow-2xs hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-colors capitalize cursor-pointer"
+              >
+                <span>{chip.label}</span>
+                <X className="w-3 h-3" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#52504D] hover:text-[#0C513F] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Clear all
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main Content */}
-      <div className="px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto py-8 pb-24">
+      <div className="px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto py-8 pb-24">
         <div className="flex gap-8">
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block w-72 shrink-0">
-            <div className="sticky top-24 rounded-2xl border border-dark-100 bg-white p-5 shadow-xs">
+            <div className="sticky top-28 rounded-3xl border border-black/[0.08] bg-white p-5 shadow-xs">
               <FilterSidebar />
             </div>
           </aside>

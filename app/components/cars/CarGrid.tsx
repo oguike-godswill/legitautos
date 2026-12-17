@@ -40,13 +40,6 @@ export function CarGrid({ cars }: CarGridProps) {
             <RotateCcw className="h-3.5 w-3.5" />
             Clear All Filters
           </button>
-          <Link
-            href="/request"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0C0C0E] hover:bg-[#D9381E] px-5 py-2.5 text-xs font-bold text-white transition-colors"
-          >
-            Request This Car
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
           <a
             href={dealershipWhatsApp(
               querySummary

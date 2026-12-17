@@ -5,9 +5,10 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Car } from "@/app/types";
 import { formatPrice, formatDate, formatConditionLabel } from "@/app/utils/format";
-import { Pencil, Trash2, Eye, Star, FileEdit } from "lucide-react";
+import { Pencil, Trash2, Eye, Star, FileEdit, Search, X } from "lucide-react";
 import { useDeleteCar, useUpdateCar } from "@/app/hooks/useCars";
 import { useMemo, useState } from "react";
+import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
 
 interface AdminCarTableProps {
   cars: Car[];
@@ -19,7 +20,9 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
   const deleteCar = useDeleteCar();
   const updateCar = useUpdateCar();
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Car | null>(null);
   const [tab, setTab] = useState<CarTableFilter>("all");
+  const [search, setSearch] = useState("");
 
   const counts = useMemo(
     () => ({
@@ -32,18 +35,30 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
   );
 
   const visibleCars = useMemo(() => {
-    if (tab === "all") return cars;
-    if (tab === "live") return cars.filter((c) => c.status === "available" || c.status === "reserved");
-    return cars.filter((c) => c.status === tab);
-  }, [cars, tab]);
+    const q = search.trim().toLowerCase();
+    return cars.filter((c) => {
+      if (tab === "live" && c.status !== "available" && c.status !== "reserved") return false;
+      if ((tab === "draft" || tab === "sold") && c.status !== tab) return false;
+      if (!q) return true;
+      return (
+        c.title?.toLowerCase().includes(q) ||
+        c.brand?.toLowerCase().includes(q) ||
+        c.model?.toLowerCase().includes(q) ||
+        String(c.year).includes(q)
+      );
+    });
+  }, [cars, tab, search]);
 
-  const handleDelete = (id: string) => {
-    if (window.confirm("Are you sure you want to delete this car? This action cannot be undone.")) {
-      setDeletingId(id);
-      deleteCar.mutate(id, {
-        onSettled: () => setDeletingId(null),
-      });
-    }
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    const id = deleteTarget._id;
+    setDeletingId(id);
+    deleteCar.mutate(id, {
+      onSettled: () => {
+        setDeletingId(null);
+        setDeleteTarget(null);
+      },
+    });
   };
 
   const handleStatusChange = (carId: string, newStatus: Car["status"]) => {
@@ -56,42 +71,66 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            { key: "all", label: "All", count: counts.all },
-            { key: "live", label: "Live", count: counts.live },
-            { key: "draft", label: "Drafts", count: counts.draft },
-            { key: "sold", label: "Sold", count: counts.sold },
-          ] as const
-        ).map((item) => {
-          const active = tab === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setTab(item.key)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                active
-                  ? "border-dark-900 bg-dark-900 text-white"
-                  : "border-gray-200 bg-white text-dark-600 hover:bg-gray-50"
-              }`}
-            >
-              <span>{item.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[0.65rem] ${
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: "all", label: "All", count: counts.all },
+              { key: "live", label: "Live", count: counts.live },
+              { key: "draft", label: "Drafts", count: counts.draft },
+              { key: "sold", label: "Sold", count: counts.sold },
+            ] as const
+          ).map((item) => {
+            const active = tab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setTab(item.key)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   active
-                    ? "bg-white/20 text-white"
-                    : item.key === "draft" && item.count > 0
-                    ? "bg-amber-100 text-amber-800"
-                    : "bg-gray-100 text-dark-500"
+                    ? "border-dark-900 bg-dark-900 text-white"
+                    : "border-gray-200 bg-white text-dark-600 hover:bg-gray-50"
                 }`}
               >
-                {item.count}
-              </span>
+                <span>{item.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[0.65rem] ${
+                    active
+                      ? "bg-white/20 text-white"
+                      : item.key === "draft" && item.count > 0
+                      ? "bg-amber-100 text-amber-800"
+                      : "bg-gray-100 text-dark-500"
+                  }`}
+                >
+                  {item.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search Input */}
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-dark-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search car, brand, year..."
+            className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-8 text-xs font-medium text-dark-900 placeholder:text-dark-400 focus:border-primary focus:outline-none"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-dark-400 hover:text-dark-700 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
             </button>
-          );
-        })}
+          )}
+        </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
@@ -234,7 +273,8 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
                         <Pencil className="w-4 h-4" />
                       </Link>
                       <button
-                        onClick={() => handleDelete(car._id)}
+                        type="button"
+                        onClick={() => setDeleteTarget(car)}
                         disabled={deletingId === car._id}
                         title="Delete Listing"
                         className="p-2 rounded-lg hover:bg-danger-soft text-dark-400 hover:text-danger transition-colors disabled:opacity-50 cursor-pointer"
@@ -252,13 +292,26 @@ export function AdminCarTable({ cars }: AdminCarTableProps) {
         {visibleCars.length === 0 && (
           <div className="text-center py-12">
             <p className="text-dark-500 text-sm">
-              {tab === "draft"
+              {search
+                ? `No vehicles match "${search}".`
+                : tab === "draft"
                 ? "No draft vehicles saved yet."
                 : "No vehicles found. Add your first vehicle to get started."}
             </p>
           </div>
         )}
       </div>
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Vehicle Listing"
+        itemName={deleteTarget?.title || "Untitled Vehicle Draft"}
+        description="This will permanently remove the vehicle listing from the showroom and database. This action cannot be undone."
+        confirmLabel="Delete Vehicle"
+        isDeleting={Boolean(deleteTarget && deletingId === deleteTarget._id)}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

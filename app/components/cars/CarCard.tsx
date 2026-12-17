@@ -5,12 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
-  Calendar,
   Fuel,
-  Gauge,
   Settings2,
   MapPin,
-  Scale,
   Check,
   ArrowUpRight,
   Heart,
@@ -18,14 +15,13 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { Car } from "@/app/types";
 import {
   formatPrice,
-  formatMileage,
   formatConditionLabel,
 } from "@/app/utils/format";
-import { useCompare } from "@/app/stores/compareStore";
 import { useFavorites } from "@/app/stores/favoriteStore";
 
 interface CarCardProps {
@@ -38,8 +34,8 @@ interface CarCardProps {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  sold: "bg-[#0C0C0E]/95 text-white",
-  reserved: "bg-[#C89D54] text-[#0C0C0E]",
+  sold: "bg-[#141414]/95 text-white",
+  reserved: "bg-[#FFC501] text-[#141414]",
 };
 
 export function CarCard({
@@ -56,7 +52,6 @@ export function CarCard({
   const images = car.images?.length ? car.images : ["/images/placeholder-car.jpg"];
   const [imgIdx, setImgIdx] = useState(0);
 
-  const { addToCompare, removeFromCompare, compareList } = useCompare();
   const { toggleFavorite, favorites } = useFavorites();
 
   const mounted = useSyncExternalStore(
@@ -67,26 +62,7 @@ export function CarCard({
 
   const carId = car._id;
   const carHref = `/cars/${car.slug || car._id}`;
-  const isInCompare = mounted && compareList.includes(carId);
-  const compareFull = mounted && !isInCompare && compareList.length >= 3;
   const isSaved = mounted && favorites.includes(carId);
-
-  const handleCompare = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isInCompare) {
-      removeFromCompare(carId);
-    } else if (!compareFull) {
-      addToCompare(carId, {
-        _id: car._id,
-        slug: car.slug,
-        title: car.title,
-        price: car.price,
-        year: car.year,
-        image: car.images?.[0],
-      });
-    }
-  };
 
   const handleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -121,14 +97,14 @@ export function CarCard({
     >
       <Link
         href={carHref}
-        className={`relative flex h-full flex-col overflow-hidden rounded-[1.35rem] border border-[#0C0C0E]/10 bg-white transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#D9381E]/50 hover:shadow-[0_24px_50px_-20px_rgba(12,12,14,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9381E] focus-visible:ring-offset-2 ${
-          isFeatured ? "lg:flex-row" : ""
+        className={`relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-black/[0.08] bg-white p-2.5 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#0C513F]/45 hover:shadow-[0_24px_48px_-16px_rgba(12,81,63,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C513F] focus-visible:ring-offset-2 ${
+          isFeatured ? "lg:flex-row lg:gap-4" : ""
         }`}
       >
-        {/* Media Frame */}
+        {/* Inset Rounded Media Frame */}
         <div
-          className={`relative shrink-0 overflow-hidden bg-[#EFECE6] ${
-            isFeatured ? "aspect-[16/10] lg:aspect-auto lg:w-[56%]" : "aspect-[16/10]"
+          className={`relative shrink-0 overflow-hidden rounded-[1.25rem] bg-[#F3F1EA] ${
+            isFeatured ? "aspect-[16/10] lg:aspect-auto lg:w-[54%]" : "aspect-[16/10]"
           }`}
         >
           <Image
@@ -141,18 +117,18 @@ export function CarCard({
             }`}
             sizes={
               isFeatured
-                ? "(max-width: 1024px) 100vw, 56vw"
+                ? "(max-width: 1024px) 100vw, 54vw"
                 : "(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
             }
           />
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C0C0E]/75 via-transparent to-[#0C0C0E]/20" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414]/65 via-transparent to-[#141414]/15" />
 
           {/* Top Left Badges */}
           <div className="absolute left-3 top-3 flex max-w-[calc(100%-5.5rem)] flex-wrap items-center gap-1.5">
             {isUnavailable && (
               <span
-                className={`t-mono rounded-full px-2.5 py-1 text-[0.62rem] font-bold uppercase backdrop-blur-md ${
+                className={`t-mono rounded-full px-2.5 py-1 text-[0.6rem] font-bold uppercase backdrop-blur-md ${
                   STATUS_STYLES[car.status]
                 }`}
               >
@@ -160,32 +136,33 @@ export function CarCard({
               </span>
             )}
             {!isUnavailable && car.condition && (
-              <span className="t-mono rounded-full bg-[#0C0C0E]/90 border border-white/15 px-2.5 py-1 text-[0.6rem] font-bold uppercase text-white backdrop-blur-md">
+              <span className="t-mono rounded-full bg-[#0C513F]/95 border border-white/15 px-2.5 py-1 text-[0.58rem] font-bold uppercase text-white backdrop-blur-md">
                 {formatConditionLabel(car.condition)}
               </span>
             )}
             {!isUnavailable && discountPct && discountPct > 0 && (
-              <span className="t-mono rounded-full bg-[#D9381E] px-2.5 py-1 text-[0.6rem] font-bold text-white shadow-xs">
-                -{discountPct}% DROP
+              <span className="t-mono rounded-full bg-[#FFC501] px-2.5 py-1 text-[0.58rem] font-bold text-[#141414] shadow-xs">
+                -{discountPct}% OFF
               </span>
             )}
             {!isUnavailable && car.featured && !discountPct && (
-              <span className="t-mono rounded-full bg-[#C89D54] px-2.5 py-1 text-[0.6rem] font-bold uppercase text-[#0C0C0E]">
-                Atelier Pick
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFC501] px-2.5 py-1 t-mono text-[0.58rem] font-bold uppercase text-[#141414]">
+                <Sparkles className="h-2.5 w-2.5" />
+                Top Pick
               </span>
             )}
           </div>
 
           {/* Bottom Image Meta: Location & Photo Counter */}
-          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-white">
-            <span className="flex min-w-0 items-center gap-1 text-[0.7rem] font-medium text-white/90">
-              <MapPin className="h-3 w-3 shrink-0 text-[#D9381E]" />
+          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 text-white">
+            <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-black/45 px-2.5 py-0.5 text-[0.68rem] font-semibold text-white backdrop-blur-md">
+              <MapPin className="h-3 w-3 shrink-0 text-[#FFC501]" />
               <span className="truncate">{car.location}</span>
             </span>
 
             {images.length > 1 && (
-              <span className="t-mono flex shrink-0 items-center gap-1 rounded-full bg-[#0C0C0E]/75 border border-white/15 px-2 py-0.5 text-[0.6rem] font-semibold text-white backdrop-blur-sm">
-                <Camera className="h-3 w-3 text-[#C89D54]" />
+              <span className="t-mono flex shrink-0 items-center gap-1 rounded-full bg-black/55 border border-white/15 px-2 py-0.5 text-[0.58rem] font-semibold text-white backdrop-blur-md">
+                <Camera className="h-3 w-3 text-[#FFC501]" />
                 {imgIdx + 1}/{images.length}
               </span>
             )}
@@ -195,16 +172,16 @@ export function CarCard({
         {/* Card Body */}
         <div
           className={`flex flex-1 flex-col ${
-            isFeatured ? "p-5 sm:p-7 lg:justify-center" : "p-4 sm:p-5"
+            isFeatured ? "p-3 sm:p-5 lg:justify-center" : "px-2 pt-3.5 pb-1.5"
           }`}
         >
-          {/* Brand & Body Type Eyebrow */}
+          {/* Brand, Year & Body Type Row */}
           <div className="flex items-center justify-between gap-2">
-            <span className="t-mono text-[0.65rem] font-bold text-[#D9381E] truncate">
+            <span className="t-mono text-[0.62rem] font-bold text-[#0C513F] truncate">
               {car.brand} • {car.year}
             </span>
             {car.bodyType && (
-              <span className="t-mono rounded-md bg-[#EFECE6] px-2 py-0.5 text-[0.58rem] font-bold uppercase text-[#52504D]">
+              <span className="t-mono rounded-full bg-[#E8F5EE] px-2.5 py-0.5 text-[0.56rem] font-bold uppercase text-[#0C513F]">
                 {car.bodyType}
               </span>
             )}
@@ -212,29 +189,31 @@ export function CarCard({
 
           {/* Vehicle Title */}
           <h3
-            className={`font-display mt-1 font-extrabold leading-snug text-[#0C0C0E] transition-colors group-hover/card:text-[#D9381E] ${
+            className={`font-display mt-1 font-bold leading-snug text-[#141414] transition-colors group-hover/card:text-[#0C513F] ${
               isFeatured
                 ? "text-xl sm:text-2xl line-clamp-2"
-                : "text-base sm:text-[1.05rem] line-clamp-1"
+                : "text-[1rem] sm:text-[1.05rem] line-clamp-1"
             }`}
           >
             {car.title}
           </h3>
 
-          {/* Price Block */}
-          <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
-            <span
-              className={`font-display font-black leading-none tracking-tight text-[#0C0C0E] ${
-                isFeatured ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl"
-              }`}
-            >
-              {formatPrice(car.price)}
-            </span>
-            {car.originalPrice && car.originalPrice > car.price && (
-              <span className="t-mono text-xs text-[#787884] line-through">
-                {formatPrice(car.originalPrice)}
+          {/* Price & Customs Verified Row */}
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span
+                className={`font-display font-bold leading-none tracking-tight text-[#0C513F] ${
+                  isFeatured ? "text-3xl sm:text-4xl" : "text-xl sm:text-[1.35rem]"
+                }`}
+              >
+                {formatPrice(car.price)}
               </span>
-            )}
+              {car.originalPrice && car.originalPrice > car.price && (
+                <span className="t-mono text-[0.68rem] text-[#787884] line-through">
+                  {formatPrice(car.originalPrice)}
+                </span>
+              )}
+            </div>
           </div>
 
           {isFeatured && car.description && (
@@ -243,54 +222,44 @@ export function CarCard({
             </p>
           )}
 
-          {/* Core 4 Automotive Specs Grid */}
-          <div
-            className={`mt-4 grid grid-cols-2 gap-2 rounded-xl bg-[#FAF9F6] border border-[#0C0C0E]/[0.06] p-2.5 text-xs font-medium text-[#2B2B30] ${
-              isFeatured ? "sm:grid-cols-4" : ""
-            }`}
-          >
-            <span className="flex items-center gap-1.5 truncate">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-[#D9381E]" />
-              <span className="t-mono text-[0.68rem]">{car.year}</span>
+          {/* Sleek Horizontal Spec Pills */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[0.7rem] font-medium text-[#383735]">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#F8F7F4] border border-black/[0.06] px-2.5 py-1 capitalize">
+              <Settings2 className="h-3 w-3 text-[#0C513F] shrink-0" />
+              <span>{car.transmission}</span>
             </span>
-            <span className="flex items-center gap-1.5 truncate">
-              <Gauge className="h-3.5 w-3.5 shrink-0 text-[#D9381E]" />
-              <span className="t-mono text-[0.68rem] truncate">{formatMileage(car.mileage)}</span>
-            </span>
-            <span className="flex items-center gap-1.5 truncate capitalize">
-              <Settings2 className="h-3.5 w-3.5 shrink-0 text-[#D9381E]" />
-              <span className="truncate text-xs font-semibold">{car.transmission}</span>
-            </span>
-            <span className="flex items-center gap-1.5 truncate capitalize">
-              <Fuel className="h-3.5 w-3.5 shrink-0 text-[#D9381E]" />
-              <span className="truncate text-xs font-semibold">{car.fuelType}</span>
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#F8F7F4] border border-black/[0.06] px-2.5 py-1 capitalize">
+              <Fuel className="h-3 w-3 text-[#0C513F] shrink-0" />
+              <span>{car.fuelType}</span>
             </span>
           </div>
 
-          {/* Footer Action */}
-          <div className="mt-auto flex items-center justify-between gap-2 pt-3.5">
-            <span
-              className={`inline-flex items-center gap-1 text-xs font-bold transition-colors ${
-                isSold
-                  ? "text-[#787884]"
-                  : "text-[#0C0C0E] group-hover/card:text-[#D9381E]"
-              }`}
-            >
-              {isSold ? "View Archive" : "Inspect Vehicle"}
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5" />
-            </span>
+          {/* Bottom Divider & CTA Bar */}
+          <div className="mt-auto pt-3.5">
+            <div className="flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  isSold
+                    ? "bg-gray-100 text-[#787884]"
+                    : "bg-[#E8F5EE] text-[#0C513F] group-hover/card:bg-[#0C513F] group-hover/card:text-white"
+                }`}
+              >
+                {isSold ? "View Archive" : "Inspect Car"}
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5" />
+              </span>
 
-            {isSold ? (
-              <span className="t-mono flex items-center gap-1 text-[0.62rem] font-bold text-[#DC2626]">
-                <Check className="h-3 w-3" />
-                SOLD
-              </span>
-            ) : (
-              <span className="t-mono inline-flex items-center gap-1 text-[0.62rem] font-bold text-emerald-700">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                DUTY PAID
-              </span>
-            )}
+              {isSold ? (
+                <span className="t-mono flex items-center gap-1 text-[0.6rem] font-bold text-[#DC2626]">
+                  <Check className="h-3 w-3" />
+                  SOLD
+                </span>
+              ) : (
+                <span className="t-mono inline-flex items-center gap-1 text-[0.6rem] font-bold text-[#0C513F]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#0C513F]" />
+                  DUTY PAID
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </Link>
@@ -302,7 +271,7 @@ export function CarCard({
             type="button"
             onClick={handlePrevImg}
             aria-label="Previous car photo"
-            className="absolute left-2.5 top-[26%] z-10 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#0C0C0E] opacity-0 shadow-md transition-opacity hover:bg-white group-hover/card:opacity-100 sm:flex cursor-pointer"
+            className="absolute left-5 top-[27%] z-10 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#141414] opacity-0 shadow-md transition-opacity hover:bg-[#FFC501] group-hover/card:opacity-100 sm:flex cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -310,52 +279,27 @@ export function CarCard({
             type="button"
             onClick={handleNextImg}
             aria-label="Next car photo"
-            className="absolute right-2.5 top-[26%] z-10 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#0C0C0E] opacity-0 shadow-md transition-opacity hover:bg-white group-hover/card:opacity-100 sm:flex cursor-pointer"
+            className="absolute right-5 top-[27%] z-10 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#141414] opacity-0 shadow-md transition-opacity hover:bg-[#FFC501] group-hover/card:opacity-100 sm:flex cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </>
       )}
 
-      {/* Top-Right Action Buttons (Save + Compare) */}
-      <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
+      {/* Top-Right Save Button */}
+      <div className="absolute right-5 top-5 z-10 flex items-center gap-1.5">
         <button
           type="button"
           onClick={handleFavorite}
           aria-label={isSaved ? "Remove from saved garage" : "Save to garage"}
           title={isSaved ? "Saved in garage" : "Save car"}
-          className={`flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-200 cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-200 shadow-sm cursor-pointer ${
             isSaved
-              ? "bg-[#D9381E] text-white shadow-sm"
-              : "bg-white/90 text-[#0C0C0E] hover:bg-white hover:text-[#D9381E]"
+              ? "bg-[#0C513F] text-[#FFC501]"
+              : "bg-white/95 text-[#141414] hover:bg-[#FFC501]"
           }`}
         >
           <Heart className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleCompare}
-          disabled={compareFull}
-          aria-label={isInCompare ? "Remove from compare" : "Add to compare"}
-          title={
-            compareFull
-              ? "Compare list is full (max 3)"
-              : isInCompare
-              ? "Remove from compare"
-              : "Add to compare"
-          }
-          className={`flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-200 cursor-pointer ${
-            isInCompare
-              ? "bg-[#0C0C0E] text-white shadow-sm"
-              : "bg-white/90 text-[#0C0C0E] hover:bg-white hover:text-[#D9381E]"
-          } ${compareFull ? "cursor-not-allowed opacity-40" : ""}`}
-        >
-          {isInCompare ? (
-            <Check className="h-3.5 w-3.5" />
-          ) : (
-            <Scale className="h-3.5 w-3.5" />
-          )}
         </button>
       </div>
     </motion.article>

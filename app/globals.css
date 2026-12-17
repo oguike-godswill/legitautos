@@ -2,76 +2,76 @@
 
 :root {
   --font-jetbrains: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --background: #F6F4EF;
-  --foreground: #0C0C0E;
-  --primary: #D9381E;
-  --secondary: #C89D54;
-  --black: #0C0C0E;
+  --background: #FFFDF8;
+  --foreground: #141414;
+  --primary: #0C513F;
+  --secondary: #FFC501;
+  --black: #141414;
   --white: #FFFFFF;
-  --surface: #EFECE6;
-  --surface-light: #FAF9F6;
-  --text-main: #0C0C0E;
+  --surface: #F3F1EA;
+  --surface-light: #FFFDF8;
+  --text-main: #141414;
   --text-sub: #2B2B30;
   --text-soft: #5A5A64;
   --text-note: #787884;
-  --border-main: rgba(12, 12, 14, 0.09);
-  --border-light: rgba(12, 12, 14, 0.05);
-  --border-bold: rgba(12, 12, 14, 0.18);
+  --border-main: rgba(20, 20, 20, 0.09);
+  --border-light: rgba(20, 20, 20, 0.05);
+  --border-bold: rgba(20, 20, 20, 0.18);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-primary: #D9381E;
-  --color-secondary: #C89D54;
-  --color-surface: #EFECE6;
-  --color-surface-light: #FAF9F6;
-  --color-text-main: #0C0C0E;
+  --color-primary: #0C513F;
+  --color-secondary: #FFC501;
+  --color-surface: #F3F1EA;
+  --color-surface-light: #FFFDF8;
+  --color-text-main: #141414;
   --color-text-sub: #2B2B30;
   --color-text-soft: #5A5A64;
   --color-text-note: #787884;
-  --color-border-main: rgba(12, 12, 14, 0.09);
-  --color-border-light: rgba(12, 12, 14, 0.05);
-  --color-border-bold: rgba(12, 12, 14, 0.18);
-  --color-dark: #0C0C0E;
+  --color-border-main: rgba(20, 20, 20, 0.09);
+  --color-border-light: rgba(20, 20, 20, 0.05);
+  --color-border-bold: rgba(20, 20, 20, 0.18);
+  --color-dark: #141414;
   --color-white: #FFFFFF;
 
-  --font-heading: 'TikTok Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'TikTok Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'TikTok Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-jetbrains), monospace;
 
-  /* Signature Vermilion / Copper Accent Scale */
-  --color-primary-50: #FDF3F1;
-  --color-primary-100: #FBE3DF;
-  --color-primary-300: #F29C8E;
-  --color-primary-400: #E86852;
-  --color-primary-500: #D9381E;
-  --color-primary-600: #B82B14;
-  --color-primary-700: #94200E;
+  /* Signature Chowdeck-Inspired Forest Emerald Scale */
+  --color-primary-50: #ECFDF5;
+  --color-primary-100: #D1FAE5;
+  --color-primary-300: #6EE7B7;
+  --color-primary-400: #10B981;
+  --color-primary-500: #0C513F;
+  --color-primary-600: #094032;
+  --color-primary-700: #073126;
 
-  /* Warm Carbon Neutral Scale */
-  --color-dark-50: #FAF9F6;
-  --color-dark-100: #EFECE6;
-  --color-dark-200: #DFDBD2;
+  /* Warm Charcoal Neutral Scale */
+  --color-dark-50: #FFFDF8;
+  --color-dark-100: #F3F1EA;
+  --color-dark-200: #E2DFD5;
   --color-dark-300: #9E9B95;
   --color-dark-400: #6E6C68;
   --color-dark-500: #52504D;
   --color-dark-600: #383735;
   --color-dark-700: #242322;
-  --color-dark-800: #161618;
-  --color-dark-900: #0C0C0E;
-  --color-dark-950: #060607;
+  --color-dark-800: #18181A;
+  --color-dark-900: #141414;
+  --color-dark-950: #0A0A0B;
 
-  /* Automotive Atelier Palette (mapped globally across all components) */
-  --color-ink: #0C0C0E;
-  --color-graphite: #18181B;
-  --color-ivory: #F6F4EF;
-  --color-sand: #EFECE6;
-  --color-teal: #D9381E;
-  --color-teal-600: #B82B14;
-  --color-teal-700: #94200E;
-  --color-gold: #C89D54;
+  /* Global Palette Tokens */
+  --color-ink: #141414;
+  --color-graphite: #1C1E1D;
+  --color-ivory: #FFFDF8;
+  --color-sand: #F3F1EA;
+  --color-teal: #0C513F;
+  --color-teal-600: #094032;
+  --color-teal-700: #073126;
+  --color-gold: #FFC501;
   --color-muted: #6E6C68;
   --color-success: #15803D;
   --color-warning: #B45309;
@@ -95,23 +95,23 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'TikTok Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'TikTok Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: -0.025em;
 }
 
 .font-editorial {
-  font-family: 'TikTok Sans', sans-serif;
+  font-family: 'Montserrat', sans-serif;
 }
 
 .font-display {
-  font-family: 'TikTok Sans', sans-serif;
+  font-family: 'Montserrat', sans-serif;
 }
 
 input, textarea, select, label, span, p, a, li, td, th, button {
@@ -127,24 +127,24 @@ html { scrollbar-width: thin; scrollbar-color: #C4BFB6 #EFECE6; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Refined, Controlled Typography Scale (Reduced Heading Sizes) */
+/* Refined, Controlled Typography Scale */
 .t-hero {
-  font-family: 'TikTok Sans', sans-serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: clamp(1.5rem, 2.5vw, 2.2rem);
-  font-weight: 800;
-  line-height: 1.1;
+  font-weight: 700;
+  line-height: 1.12;
   letter-spacing: -0.025em;
 }
 .t-editorial {
-  font-family: 'TikTok Sans', sans-serif;
+  font-family: 'Montserrat', sans-serif;
   font-style: italic;
-  font-weight: 700;
+  font-weight: 600;
 }
 .t-display {
-  font-family: 'TikTok Sans', sans-serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: clamp(1.25rem, 2vw, 1.75rem);
-  font-weight: 800;
-  line-height: 1.12;
+  font-weight: 700;
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
 .t-mono {

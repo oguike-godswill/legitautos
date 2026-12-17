@@ -8,6 +8,7 @@ import { Pencil, Trash2, Film, ImageIcon, Play } from "lucide-react";
 import { Inspection } from "@/app/types";
 import { useDeleteInspection } from "@/app/hooks/useInspections";
 import { getInspectionPoster } from "@/app/config/media";
+import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
 
 interface AdminInspectionTableProps {
   inspections: Inspection[];
@@ -27,6 +28,7 @@ export function AdminInspectionTable({
 }: AdminInspectionTableProps) {
   const deleteInspection = useDeleteInspection();
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Inspection | null>(null);
   const [tab, setTab] = useState<InspectionFilter>("all");
 
   const counts = useMemo(
@@ -44,15 +46,16 @@ export function AdminInspectionTable({
     return inspections.filter((i) => !i.published);
   }, [inspections, tab]);
 
-  const handleDelete = (id: string) => {
-    if (
-      window.confirm(
-        "Delete this inspection media? The file is removed from storage too. This cannot be undone."
-      )
-    ) {
-      setDeletingId(id);
-      deleteInspection.mutate(id, { onSettled: () => setDeletingId(null) });
-    }
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    const id = deleteTarget._id;
+    setDeletingId(id);
+    deleteInspection.mutate(id, {
+      onSettled: () => {
+        setDeletingId(null);
+        setDeleteTarget(null);
+      },
+    });
   };
 
   return (
@@ -200,9 +203,11 @@ export function AdminInspectionTable({
                         <Pencil className="h-4 w-4" />
                       </Link>
                       <button
-                        onClick={() => handleDelete(item._id)}
+                        type="button"
+                        onClick={() => setDeleteTarget(item)}
                         disabled={deletingId === item._id}
-                        className="rounded-lg p-2 text-dark-400 transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+                        aria-label="Delete inspection media"
+                        className="rounded-lg p-2 text-dark-400 transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-50 cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -225,6 +230,17 @@ export function AdminInspectionTable({
         </div>
       )}
     </div>
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Inspection Media"
+        itemName={deleteTarget?.title}
+        description="This will permanently delete this inspection clip or photo from both the showroom and cloud storage. This cannot be undone."
+        confirmLabel="Delete Media"
+        isDeleting={Boolean(deleteTarget && deletingId === deleteTarget._id)}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

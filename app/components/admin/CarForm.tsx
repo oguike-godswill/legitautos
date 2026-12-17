@@ -445,12 +445,6 @@ export function CarForm({ car, mode = "create" }: CarFormProps) {
                 {...register("model")}
               />
               <Input
-                label="Trim / Edition (optional)"
-                placeholder="e.g., F-Sport, AMG Line, XSE"
-                error={errors.trim?.message}
-                {...register("trim")}
-              />
-              <Input
                 label="Year"
                 type="number"
                 error={errors.year?.message}
@@ -476,12 +470,6 @@ export function CarForm({ car, mode = "create" }: CarFormProps) {
                 placeholder="e.g., Obsidian Black"
                 error={errors.color?.message}
                 {...register("color")}
-              />
-              <Input
-                label="Interior Color (optional)"
-                placeholder="e.g., Rioja Red Leather"
-                error={errors.interiorColor?.message}
-                {...register("interiorColor")}
               />
             </div>
           </div>
@@ -510,7 +498,7 @@ export function CarForm({ car, mode = "create" }: CarFormProps) {
           {/* Specifications */}
           <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
             <h2 className="text-lg font-semibold text-dark-900">Mechanical Specifications &amp; Origin</h2>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid sm:grid-cols-3 gap-4">
               <Select
                 label="Vehicle Condition / Origin"
                 error={errors.condition?.message}
@@ -523,12 +511,6 @@ export function CarForm({ car, mode = "create" }: CarFormProps) {
                   { value: "used", label: "Used" },
                 ]}
                 {...register("condition")}
-              />
-              <Input
-                label="Mileage (km)"
-                type="number"
-                error={errors.mileage?.message}
-                {...register("mileage")}
               />
               <Select
                 label="Transmission"
@@ -552,23 +534,6 @@ export function CarForm({ car, mode = "create" }: CarFormProps) {
                   { value: "electric", label: "Electric" },
                 ]}
                 {...register("fuelType")}
-              />
-              <Input
-                label="Engine Size"
-                placeholder="e.g., 3.5L V6"
-                error={errors.engineSize?.message}
-                {...register("engineSize")}
-              />
-              <Select
-                label="Drivetrain"
-                error={errors.drivetrain?.message}
-                options={[
-                  { value: "awd", label: "AWD (All-Wheel Drive)" },
-                  { value: "4wd", label: "4WD / 4x4" },
-                  { value: "fwd", label: "FWD (Front-Wheel Drive)" },
-                  { value: "rwd", label: "RWD (Rear-Wheel Drive)" },
-                ]}
-                {...register("drivetrain")}
               />
             </div>
           </div>
